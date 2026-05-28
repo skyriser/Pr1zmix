@@ -25,7 +25,53 @@
     <div id="progress-wrap"><div id="progress-bar"></div></div>
     <div id="time-display">0:00 / 0:00</div>
     <button id="open-btn">OPEN</button>
+    <button id="export-btn">EXPORT</button>
     <input type="file" id="file-input-2" accept=".wav,audio/*" style="display:none" />
+  </div>
+
+  <!-- Export modal -->
+  <div id="export-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h2>EXPORT VIDEO</h2>
+
+      <div class="form-row">
+        <label>Resolution</label>
+        <select id="exp-resolution">
+          <option value="1920x1080">1920 × 1080 (Full HD)</option>
+          <option value="3840x2160">3840 × 2160 (4K)</option>
+          <option value="1280x720">1280 × 720 (HD)</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Frame rate</label>
+        <select id="exp-fps">
+          <option value="60">60 fps</option>
+          <option value="30" selected>30 fps</option>
+          <option value="24">24 fps</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <label>Duration (sec)</label>
+        <input type="number" id="exp-duration" value="10" min="1" max="300" step="1" />
+      </div>
+
+      <div class="form-row">
+        <label>Start time (sec)</label>
+        <input type="number" id="exp-start" value="0" min="0" step="0.1" />
+      </div>
+
+      <div id="exp-progress-wrap" style="display:none">
+        <div id="exp-progress-bar"></div>
+        <div id="exp-progress-label">0%</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="exp-cancel-btn">CANCEL</button>
+        <button id="exp-start-btn" class="primary">RENDER</button>
+      </div>
+    </div>
   </div>
 
   <script type="importmap">

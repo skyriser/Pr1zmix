@@ -117,3 +117,94 @@ button.active {
 }
 #viz-buttons.visible { display: flex; }
 .viz-btn { font-size: 0.7rem; padding: 6px 14px; }
+
+/* Export button */
+#export-btn { font-size: 0.75rem; padding: 8px 18px; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(6px);
+}
+.modal-box {
+  background: rgba(20,20,20,0.95);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 16px;
+  padding: 36px 40px;
+  min-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.modal-box h2 {
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  font-weight: 400;
+  color: rgba(255,255,255,0.5);
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.form-row label {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.5);
+  white-space: nowrap;
+}
+.form-row select,
+.form-row input[type="number"] {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  width: 180px;
+}
+.form-row select option { background: #111; }
+
+#exp-progress-wrap {
+  height: 2px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 1px;
+  position: relative;
+}
+#exp-progress-bar {
+  height: 100%;
+  background: rgba(255,255,255,0.7);
+  border-radius: 1px;
+  width: 0%;
+  transition: width 0.1s;
+}
+#exp-progress-label {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.4);
+  text-align: center;
+  margin-top: 8px;
+  letter-spacing: 0.1em;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.modal-actions button { font-size: 0.75rem; padding: 8px 20px; }
+.modal-actions button.primary {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.5);
+}
+.modal-actions button.primary:hover { background: rgba(255,255,255,0.35); }
+.modal-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+  pointer-events: none;
+}
