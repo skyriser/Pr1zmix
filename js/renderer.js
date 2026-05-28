@@ -47,6 +47,34 @@ export function currentVisualizerIndex() {
   return currentIndex;
 }
 
+// Render a single frame at time t with given audio data injected externally.
+// Used by the exporter for offline frame-by-frame rendering.
+export function renderFrame(t, energy, isPlaying) {
+  VISUALIZERS[currentIndex].mod.update(t, energy, isPlaying);
+
+  angle += 0.003 + energy * 0.01;
+  camera.position.x = Math.sin(angle) * 0.8;
+  camera.position.y = Math.sin(angle * 0.4) * 0.3;
+  camera.position.z = 5 - energy * 1.2;
+  camera.lookAt(0, 0, 0);
+
+  renderer.render(scene, camera);
+}
+
+export function resizeRenderer(w, h) {
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+
+export function restoreRenderer() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+
 function animate(t) {
   requestAnimationFrame(animate);
 
