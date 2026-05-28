@@ -61,10 +61,9 @@ export function currentVisualizerIndex() {
 
 function applyBokehSettings() {
   if (VISUALIZERS[currentIndex].id === 'wave') {
-    bokehPass.uniforms.focus.value    = 5.5;
-    bokehPass.uniforms.aperture.value = 0.004;
-    bokehPass.uniforms.maxblur.value  = 0.012;
+    bokehPass.enabled = false;
   } else {
+    bokehPass.enabled = true;
     bokehPass.uniforms.focus.value    = 4.5;
     bokehPass.uniforms.aperture.value = 0.002;
     bokehPass.uniforms.maxblur.value  = 0.006;
@@ -142,4 +141,5 @@ window.addEventListener('resize', () => {
   composer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
+  Wave.onResize?.(innerWidth, innerHeight);
 });
