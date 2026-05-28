@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { waveData } from '../audio.js';
 
 const H_SEGMENTS  = 1024;
-const SCROLL_RATE = 1;   // columns advanced per frame (slow scroll)
+const SCROLL_RATE = 3;   // columns advanced per frame
 
 const history = new Float32Array(H_SEGMENTS);
 let writeHead = 0;
@@ -46,9 +46,7 @@ export function update(t, energy, isPlaying) {
   for (let c = 0; c < SCROLL_RATE; c++) {
     // Sample waveData at the write position
     const srcIdx = Math.floor((c / SCROLL_RATE) * waveData.length);
-    history[writeHead] = isPlaying
-      ? (waveData[srcIdx] / 128.0 - 1.0)
-      : Math.sin(t * 0.001 + writeHead * 0.05) * 0.08;
+    history[writeHead] = isPlaying ? (waveData[srcIdx] / 128.0 - 1.0) : 0;
     writeHead = (writeHead + 1) % H_SEGMENTS;
   }
 
@@ -75,10 +73,10 @@ export function update(t, energy, isPlaying) {
   mesh.geometry.attributes.position.needsUpdate = true;
   mesh.geometry.computeBoundingSphere();
 
-  // Color: cool blue-cyan shifting slightly with energy
-  const hue = (0.55 + energy * 0.1) % 1;
-  mesh.material.color.setHSL(hue, 0.9, 0.65 + energy * 0.2);
-  mesh.material.opacity = 0.85 + energy * 0.1;
+  // Rainbow cycle: full hue rotation every 10 seconds
+  const hue = (t / 10000) % 1;
+  mesh.material.color.setHSL(hue, 1.0, 0.6 + energy * 0.2);
+  mesh.material.opacity = 0.9;
 }
 
 export function setVisible(v) {
