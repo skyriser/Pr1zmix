@@ -3,20 +3,32 @@ import {
   audioBuffer, onPlaybackEnded,
 } from './audio.js';
 import { VISUALIZERS, switchTo } from './renderer.js';
+import { exportVideo } from './exporter.js';
 
 // ── DOM refs ───────────────────────────────────────────────────────────────
-const dropZone    = document.getElementById('drop-zone');
-const ui          = document.getElementById('ui');
-const trackName   = document.getElementById('track-name');
-const controls    = document.getElementById('controls');
-const btnPlayPause= document.getElementById('play-pause');
-const progressWrap= document.getElementById('progress-wrap');
-const progressBar = document.getElementById('progress-bar');
-const timeDisplay = document.getElementById('time-display');
-const fileInput   = document.getElementById('file-input');
-const fileInput2  = document.getElementById('file-input-2');
-const openBtn     = document.getElementById('open-btn');
-const vizButtons  = document.getElementById('viz-buttons');
+const dropZone        = document.getElementById('drop-zone');
+const ui              = document.getElementById('ui');
+const trackName       = document.getElementById('track-name');
+const controls        = document.getElementById('controls');
+const btnPlayPause    = document.getElementById('play-pause');
+const progressWrap    = document.getElementById('progress-wrap');
+const progressBar     = document.getElementById('progress-bar');
+const timeDisplay     = document.getElementById('time-display');
+const fileInput       = document.getElementById('file-input');
+const fileInput2      = document.getElementById('file-input-2');
+const openBtn         = document.getElementById('open-btn');
+const vizButtons      = document.getElementById('viz-buttons');
+const exportBtn       = document.getElementById('export-btn');
+const exportModal     = document.getElementById('export-modal');
+const expStartBtn     = document.getElementById('exp-start-btn');
+const expCancelBtn    = document.getElementById('exp-cancel-btn');
+const expResolution   = document.getElementById('exp-resolution');
+const expFps          = document.getElementById('exp-fps');
+const expDuration     = document.getElementById('exp-duration');
+const expStart        = document.getElementById('exp-start');
+const expProgressWrap = document.getElementById('exp-progress-wrap');
+const expProgressBar  = document.getElementById('exp-progress-bar');
+const expProgressLabel= document.getElementById('exp-progress-label');
 
 // ── Visualizer switcher buttons ────────────────────────────────────────────
 VISUALIZERS.forEach((v, i) => {
@@ -102,5 +114,59 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     const state = togglePlayPause();
     if (state) btnPlayPause.textContent = state === 'playing' ? 'PAUSE' : 'PLAY';
+  }
+});
+
+// ── Export modal ───────────────────────────────────────────────────────────
+exportBtn.addEventListener('click', () => {
+  if (!audioBuffer) return;
+  // Pre-fill duration from track length
+  expDuration.value = Math.floor(audioBuffer.duration);
+  expStart.value = 0;
+  expProgressWrap.style.display = 'none';
+  expProgressBar.style.width = '0%';
+  expProgressLabel.textContent = '';
+  expStartBtn.disabled = false;
+  expCancelBtn.textContent = 'CANCEL';
+  exportModal.style.display = 'flex';
+});
+
+expCancelBtn.addEventListener('click', () => {
+  exportModal.style.display = 'none';
+});
+
+expStartBtn.addEventListener('click', async () => {
+  const [w, h] = expResolution.value.split('x').map(Number);
+  const fps = Number(expFps.value);
+  const durationSec = Math.max(1, Number(expDuration.value));
+  const startSec = Math.max(0, Number(expStart.value));
+
+  expStartBtn.disabled = true;
+  expCancelBtn.disabled = true;
+  expProgressWrap.style.display = 'block';
+
+  try {
+    const url = await exportVideo({
+      width: w, height: h, fps, durationSec, startSec,
+      onProgress(ratio, label) {
+        expProgressBar.style.width = (ratio * 100).toFixed(1) + '%';
+        expProgressLabel.textContent = label;
+      },
+    });
+
+    // Auto-download
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pr1zmix_${w}x${h}_${fps}fps.mp4`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    expCancelBtn.disabled = false;
+    expCancelBtn.textContent = 'CLOSE';
+    expProgressLabel.textContent = 'Complete — file downloaded';
+  } catch (err) {
+    expProgressLabel.textContent = `Error: ${err.message}`;
+    expStartBtn.disabled = false;
+    expCancelBtn.disabled = false;
   }
 });
