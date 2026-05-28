@@ -52,7 +52,7 @@ export function update(t, energy, isPlaying) {
 
   const positions = mesh.geometry.attributes.position.array;
   const W = 10.0;
-  const Z_DEPTH = 6.0;  // right edge pushed back, left edge pulled forward
+  const Z_DEPTH = 14.0; // right edge pushed back, left edge pulled forward
   const ampScale = 2.2 + energy * 2.0;
   const minHeight = 0.004;
 
