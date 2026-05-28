@@ -17,7 +17,7 @@ let loudness = 0;
 let angle = 0;
 
 const canvas = document.getElementById('canvas');
-export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
