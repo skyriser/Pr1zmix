@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { freqData, pullAudioData, playing } from './audio.js';
 import * as Rings   from './visualizers/rings.js';
 import * as Terrain from './visualizers/terrain.js';
@@ -27,37 +30,72 @@ scene.fog = new THREE.FogExp2(0x000000, 0.04);
 export const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1000);
 camera.position.set(0, 0, 5);
 
+// ── Post-processing ────────────────────────────────────────────────────────
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+
+const bokehPass = new BokehPass(scene, camera, {
+  focus: 4.5,
+  aperture: 0.003,
+  maxblur: 0.008,
+});
+composer.addPass(bokehPass);
+
 // Build all visualizers into the shared scene (initially hidden)
 VISUALIZERS.forEach(v => {
   v.mod.build(scene);
   v.mod.setVisible(false);
 });
-
-// Show first
 VISUALIZERS[0].mod.setVisible(true);
 
 export function switchTo(index) {
   VISUALIZERS[currentIndex].mod.setVisible(false);
   currentIndex = index;
   VISUALIZERS[currentIndex].mod.setVisible(true);
+  applyBokehSettings();
 }
 
 export function currentVisualizerIndex() {
   return currentIndex;
 }
 
-// Render a single frame at time t with given audio data injected externally.
-// Used by the exporter for offline frame-by-frame rendering.
+function applyBokehSettings() {
+  if (VISUALIZERS[currentIndex].id === 'wave') {
+    bokehPass.uniforms.focus.value    = 5.5;
+    bokehPass.uniforms.aperture.value = 0.004;
+    bokehPass.uniforms.maxblur.value  = 0.012;
+  } else {
+    bokehPass.uniforms.focus.value    = 4.5;
+    bokehPass.uniforms.aperture.value = 0.002;
+    bokehPass.uniforms.maxblur.value  = 0.006;
+  }
+}
+applyBokehSettings();
+
+function updateCamera(energy) {
+  if (VISUALIZERS[currentIndex].id === 'wave') {
+    camera.position.set(0, 2.0, 4.5);
+    camera.lookAt(0, -0.5, 0);
+  } else {
+    angle += 0.003 + energy * 0.01;
+    camera.position.x = Math.sin(angle) * 0.8;
+    camera.position.y = Math.sin(angle * 0.4) * 0.3;
+    camera.position.z = 5 - energy * 1.2;
+    camera.lookAt(0, 0, 0);
+  }
+}
+
 export function renderFrame(t, energy, isPlaying) {
   VISUALIZERS[currentIndex].mod.update(t, energy, isPlaying);
   updateCamera(energy);
-  renderer.render(scene, camera);
+  composer.render();
   renderer.getContext().finish();
 }
 
 export function resizeRenderer(w, h) {
   renderer.setPixelRatio(1);
   renderer.setSize(w, h, true);
+  composer.setSize(w, h);
   camera.aspect = w / h;
   camera.fov = 75;
   camera.updateProjectionMatrix();
@@ -66,22 +104,10 @@ export function resizeRenderer(w, h) {
 export function restoreRenderer() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight, true);
+  composer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.fov = 60;
   camera.updateProjectionMatrix();
-}
-
-function updateCamera(energy) {
-  if (VISUALIZERS[currentIndex].id === 'wave') {
-    camera.position.set(0, 1.5, 6);
-    camera.lookAt(0, 0, 0);
-  } else {
-    angle += 0.003 + energy * 0.01;
-    camera.position.x = Math.sin(angle) * 0.8;
-    camera.position.y = Math.sin(angle * 0.4) * 0.3;
-    camera.position.z = 5 - energy * 1.2;
-    camera.lookAt(0, 0, 0);
-  }
 }
 
 export function pauseAnimation() { animating = false; }
@@ -106,14 +132,14 @@ function animate(t) {
 
   VISUALIZERS[currentIndex].mod.update(t, energy, playing);
   updateCamera(energy);
-
-  renderer.render(scene, camera);
+  composer.render();
 }
 
 requestAnimationFrame(animate);
 
 window.addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 });
