@@ -1,6 +1,6 @@
 import {
   loadAudio, togglePlayPause, currentTime, seek,
-  audioBuffer, onPlaybackEnded,
+  audioBuffer, onPlaybackEnded, playing,
 } from './audio.js';
 import { VISUALIZERS, switchTo } from './renderer.js';
 import { exportVideo } from './exporter.js';
@@ -140,6 +140,12 @@ expStartBtn.addEventListener('click', async () => {
   const fps = Number(expFps.value);
   const durationSec = Math.max(1, Number(expDuration.value));
   const startSec = Math.max(0, Number(expStart.value));
+
+  // Stop playback before rendering
+  if (playing) {
+    togglePlayPause();
+    btnPlayPause.textContent = 'PLAY';
+  }
 
   expStartBtn.disabled = true;
   expCancelBtn.disabled = true;
