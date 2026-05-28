@@ -74,7 +74,7 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
   const proxy = document.createElement('canvas');
   proxy.width  = width;
   proxy.height = height;
-  const ctx2d = proxy.getContext('2d');
+  const ctx2d = proxy.getContext('2d', { willReadFrequently: false });
 
   onProgress?.(0, 'Rendering…');
   let loudness = 0;
@@ -91,7 +91,15 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
     renderFrame(t, loudness, true);
 
     // Copy WebGL canvas → 2D canvas → VideoFrame
-    ctx2d.drawImage(canvas, 0, 0, width, height);
+    ctx2d.clearRect(0, 0, width, height);
+    ctx2d.drawImage(canvas, 0, 0);
+
+    // Debug: log first frame pixel to console
+    if (f === 0) {
+      const px = ctx2d.getImageData(width >> 1, height >> 1, 1, 1).data;
+      console.log(`[export] frame0 center pixel: rgba(${px[0]},${px[1]},${px[2]},${px[3]})`);
+      console.log(`[export] canvas size: ${canvas.width}x${canvas.height}, proxy: ${proxy.width}x${proxy.height}`);
+    }
 
     const timestamp = Math.round(f * (1_000_000 / fps));
     const frame = new VideoFrame(proxy, { timestamp, duration: Math.round(1_000_000 / fps) });

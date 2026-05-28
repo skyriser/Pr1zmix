@@ -66,14 +66,14 @@ export function renderFrame(t, energy, isPlaying) {
 
 export function resizeRenderer(w, h) {
   renderer.setPixelRatio(1);
-  renderer.setSize(w, h, false);
+  renderer.setSize(w, h, true);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
 
 export function restoreRenderer() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setSize(innerWidth, innerHeight, true);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 }
