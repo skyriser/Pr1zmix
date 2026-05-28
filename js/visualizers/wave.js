@@ -52,22 +52,25 @@ export function update(t, energy, isPlaying) {
 
   const positions = mesh.geometry.attributes.position.array;
   const W = 10.0;
+  const Z_DEPTH = 3.0;  // right edge pushed back, left edge pulled forward
   const ampScale = 2.2 + energy * 2.0;
-  const minHeight = 0.004; // minimum visible sliver even at silence
+  const minHeight = 0.004;
 
   for (let i = 0; i < H_SEGMENTS; i++) {
     const histIdx = (writeHead + i) % H_SEGMENTS;
-    const x = (i / (H_SEGMENTS - 1) - 0.5) * W;
+    const t01 = i / (H_SEGMENTS - 1); // 0 = oldest/left, 1 = newest/right
+    const x = (t01 - 0.5) * W;
+    const z = (1 - t01) * Z_DEPTH - Z_DEPTH * 0.5; // right=back, left=front
     const amp = Math.max(minHeight, Math.abs(history[histIdx])) * ampScale;
 
     // top vertex
     positions[i * 6]     = x;
     positions[i * 6 + 1] = amp;
-    positions[i * 6 + 2] = 0;
+    positions[i * 6 + 2] = z;
     // bottom vertex
     positions[i * 6 + 3] = x;
     positions[i * 6 + 4] = -amp;
-    positions[i * 6 + 5] = 0;
+    positions[i * 6 + 5] = z;
   }
 
   mesh.geometry.attributes.position.needsUpdate = true;
