@@ -7,7 +7,9 @@ const SCROLL_RATE = 2;
 const history = new Float32Array(H_SEGMENTS);
 let writeHead = 0;
 
-let group, mesh;
+let group, mesh, meshMirror;
+const positionsMirror = new Float32Array(1024 * 2 * 3);
+const colorsMirror    = new Float32Array(1024 * 2 * 3);
 
 export function build(scene) {
   group = new THREE.Group();
@@ -36,6 +38,21 @@ export function build(scene) {
 
   mesh = new THREE.Mesh(geo, mat);
   group.add(mesh);
+
+  // Mirror: separate geometry with Y-flipped vertices
+  const indicesM = [...indices];
+  const geoM = new THREE.BufferGeometry();
+  geoM.setAttribute('position', new THREE.BufferAttribute(positionsMirror, 3));
+  geoM.setAttribute('color',    new THREE.BufferAttribute(colorsMirror, 3));
+  geoM.setIndex(indicesM);
+  const matM = new THREE.MeshBasicMaterial({
+    vertexColors: true,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.25,
+  });
+  meshMirror = new THREE.Mesh(geoM, matM);
+  group.add(meshMirror);
 }
 
 export function update(t, energy, isPlaying) {
@@ -62,17 +79,26 @@ export function update(t, energy, isPlaying) {
     const amp = Math.max(minHeight, Math.abs(history[histIdx])) * ampScale;
     const alpha = Math.pow(1 - t01, 0.6);
 
-    // top
+    // main: top/bottom symmetric around Y=0
     positions[i * 6]     = x; positions[i * 6 + 1] =  amp; positions[i * 6 + 2] = z;
-    // bottom
     positions[i * 6 + 3] = x; positions[i * 6 + 4] = -amp; positions[i * 6 + 5] = z;
 
     colors[i * 6]     = col.r * alpha; colors[i * 6 + 1] = col.g * alpha; colors[i * 6 + 2] = col.b * alpha;
     colors[i * 6 + 3] = col.r * alpha; colors[i * 6 + 4] = col.g * alpha; colors[i * 6 + 5] = col.b * alpha;
+
+    // mirror: reflected below Y=-amp (bottom edge of main)
+    const mirrorAlpha = alpha * 0.35;
+    positionsMirror[i * 6]     = x; positionsMirror[i * 6 + 1] = -amp;       positionsMirror[i * 6 + 2] = z;
+    positionsMirror[i * 6 + 3] = x; positionsMirror[i * 6 + 4] = -amp * 2.0; positionsMirror[i * 6 + 5] = z;
+
+    colorsMirror[i * 6]     = col.r * mirrorAlpha; colorsMirror[i * 6 + 1] = col.g * mirrorAlpha; colorsMirror[i * 6 + 2] = col.b * mirrorAlpha;
+    colorsMirror[i * 6 + 3] = 0; colorsMirror[i * 6 + 4] = 0; colorsMirror[i * 6 + 5] = 0; // fade to black at bottom
   }
 
   mesh.geometry.attributes.position.needsUpdate = true;
   mesh.geometry.attributes.color.needsUpdate    = true;
+  meshMirror.geometry.attributes.position.needsUpdate = true;
+  meshMirror.geometry.attributes.color.needsUpdate    = true;
 }
 
 export function setVisible(v) {

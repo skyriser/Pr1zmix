@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
 import { freqData, pullAudioData, playing } from './audio.js';
 import * as Rings   from './visualizers/rings.js';
 import * as Terrain from './visualizers/terrain.js';
@@ -41,6 +43,19 @@ const bokehPass = new BokehPass(scene, camera, {
 });
 composer.addPass(bokehPass);
 
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(innerWidth, innerHeight),
+  0.4,   // strength
+  0.6,   // radius
+  0.4,   // threshold
+);
+bloomPass.enabled = false;
+composer.addPass(bloomPass);
+
+const afterimagePass = new AfterimagePass(0.1); // 0=no trail, 1=infinite
+afterimagePass.enabled = false;
+composer.addPass(afterimagePass);
+
 // Build all visualizers into the shared scene (initially hidden)
 VISUALIZERS.forEach(v => {
   v.mod.build(scene);
@@ -61,9 +76,13 @@ export function currentVisualizerIndex() {
 
 function applyBokehSettings() {
   if (VISUALIZERS[currentIndex].id === 'wave') {
-    bokehPass.enabled = false;
+    bokehPass.enabled      = false;
+    bloomPass.enabled      = true;
+    afterimagePass.enabled = true;
   } else {
-    bokehPass.enabled = true;
+    bokehPass.enabled      = true;
+    bloomPass.enabled      = false;
+    afterimagePass.enabled = false;
     bokehPass.uniforms.focus.value    = 4.5;
     bokehPass.uniforms.aperture.value = 0.002;
     bokehPass.uniforms.maxblur.value  = 0.006;
