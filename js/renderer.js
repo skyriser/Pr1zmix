@@ -59,6 +59,8 @@ export function renderFrame(t, energy, isPlaying) {
   camera.lookAt(0, 0, 0);
 
   renderer.render(scene, camera);
+  // Force GPU commands to complete before canvas is read for export
+  renderer.getContext().finish();
 }
 
 export function resizeRenderer(w, h) {

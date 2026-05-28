@@ -69,13 +69,18 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
   resizeRenderer(width, height);
   const canvas = document.getElementById('canvas');
 
+  // 2D proxy canvas to reliably read WebGL pixels for VideoFrame
+  const proxy = document.createElement('canvas');
+  proxy.width  = width;
+  proxy.height = height;
+  const ctx2d = proxy.getContext('2d');
+
   onProgress?.(0, 'Rendering…');
   let loudness = 0;
 
   for (let f = 0; f < totalFrames; f++) {
     const { freqSnap, waveSnap, energy } = audioFrames[f];
 
-    // Inject audio data into shared typed arrays
     const { freqData, waveData } = await import('./audio.js');
     freqData.set(freqSnap);
     waveData.set(waveSnap);
@@ -84,8 +89,11 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
     const t = (startSec + f / fps) * 1000;
     renderFrame(t, loudness, true);
 
-    const timestamp = Math.round(f * (1_000_000 / fps)); // microseconds
-    const frame = new VideoFrame(canvas, { timestamp, duration: Math.round(1_000_000 / fps) });
+    // Copy WebGL canvas → 2D canvas → VideoFrame
+    ctx2d.drawImage(canvas, 0, 0, width, height);
+
+    const timestamp = Math.round(f * (1_000_000 / fps));
+    const frame = new VideoFrame(proxy, { timestamp, duration: Math.round(1_000_000 / fps) });
     encoder.encode(frame, { keyFrame: f % (fps * 2) === 0 });
     frame.close();
 
