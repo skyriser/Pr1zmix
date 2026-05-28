@@ -1,8 +1,4 @@
 {
   "name": "pr1zmix",
-  "private": true,
-  "dependencies": {
-    "@ffmpeg/ffmpeg": "0.12.10",
-    "@ffmpeg/core": "0.12.6"
-  }
+  "private": true
 }
