@@ -24,8 +24,7 @@ const expStartBtn     = document.getElementById('exp-start-btn');
 const expCancelBtn    = document.getElementById('exp-cancel-btn');
 const expResolution   = document.getElementById('exp-resolution');
 const expFps          = document.getElementById('exp-fps');
-const expDuration     = document.getElementById('exp-duration');
-const expStart        = document.getElementById('exp-start');
+const expRange        = document.getElementById('exp-range');
 const expProgressWrap = document.getElementById('exp-progress-wrap');
 const expProgressBar  = document.getElementById('exp-progress-bar');
 const expProgressLabel= document.getElementById('exp-progress-label');
@@ -120,9 +119,6 @@ window.addEventListener('keydown', e => {
 // ── Export modal ───────────────────────────────────────────────────────────
 exportBtn.addEventListener('click', () => {
   if (!audioBuffer) return;
-  // Pre-fill duration from track length
-  expDuration.value = Math.floor(audioBuffer.duration);
-  expStart.value = 0;
   expProgressWrap.style.display = 'none';
   expProgressBar.style.width = '0%';
   expProgressLabel.textContent = '';
@@ -138,8 +134,10 @@ expCancelBtn.addEventListener('click', () => {
 expStartBtn.addEventListener('click', async () => {
   const [w, h] = expResolution.value.split('x').map(Number);
   const fps = Number(expFps.value);
-  const durationSec = Math.max(1, Number(expDuration.value));
-  const startSec = Math.max(0, Number(expStart.value));
+  const startSec = 0;
+  const durationSec = expRange.value === 'first30'
+    ? Math.min(30, audioBuffer.duration)
+    : audioBuffer.duration;
 
   // Stop playback before rendering
   if (playing) {
