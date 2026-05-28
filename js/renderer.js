@@ -74,8 +74,8 @@ applyBokehSettings();
 
 function updateCamera(energy) {
   if (VISUALIZERS[currentIndex].id === 'wave') {
-    camera.position.set(0, 1.2, 2.5);
-    camera.lookAt(0, 0, -3);
+    camera.position.set(0, 0, 2.5);
+    camera.lookAt(0, 0, -1);
   } else {
     angle += 0.003 + energy * 0.01;
     camera.position.x = Math.sin(angle) * 0.8;
