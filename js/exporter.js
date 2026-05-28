@@ -1,16 +1,31 @@
 import { renderFrame, resizeRenderer, restoreRenderer } from './renderer.js';
 import { freqData, waveData, audioBuffer } from './audio.js';
 
-const FFMPEG_CDN = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js';
-const FFMPEG_CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js';
+const FFMPEG_JS   = '/node_modules/@ffmpeg/ffmpeg/dist/umd/ffmpeg.js';
+const FFMPEG_CORE = '/node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.js';
+const FFMPEG_WASM = '/node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.wasm';
 
 let ffmpeg = null;
 
 async function loadFFmpeg() {
   if (ffmpeg) return ffmpeg;
-  const { FFmpeg } = await import(FFMPEG_CDN);
+
+  // UMD build: load via script tag, exposes window.FFmpegWASM
+  await new Promise((resolve, reject) => {
+    if (window.FFmpegWASM) { resolve(); return; }
+    const s = document.createElement('script');
+    s.src = FFMPEG_JS;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+
+  const { FFmpeg } = window.FFmpegWASM;
   ffmpeg = new FFmpeg();
-  await ffmpeg.load({ coreURL: FFMPEG_CORE });
+  await ffmpeg.load({
+    coreURL: FFMPEG_CORE,
+    wasmURL: FFMPEG_WASM,
+  });
   return ffmpeg;
 }
 
