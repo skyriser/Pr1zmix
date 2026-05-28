@@ -1,15 +1,11 @@
 import * as THREE from 'three';
 import { freqData, pullAudioData, playing } from './audio.js';
-import * as Rings     from './visualizers/rings.js';
-import * as Bars      from './visualizers/bars.js';
-import * as Particles from './visualizers/particles.js';
-import * as Terrain   from './visualizers/terrain.js';
+import * as Rings   from './visualizers/rings.js';
+import * as Terrain from './visualizers/terrain.js';
 
 export const VISUALIZERS = [
-  { id: 'terrain',   label: 'TERRAIN',   mod: Terrain },
-  { id: 'rings',     label: 'RINGS',     mod: Rings },
-  { id: 'bars',      label: 'BARS',      mod: Bars },
-  { id: 'particles', label: 'PARTICLES', mod: Particles },
+  { id: 'terrain', label: 'TERRAIN', mod: Terrain },
+  { id: 'rings',   label: 'RINGS',   mod: Rings },
 ];
 
 let currentIndex = 0;
