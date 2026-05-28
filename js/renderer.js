@@ -15,6 +15,7 @@ export const VISUALIZERS = [
 let currentIndex = 0;
 let loudness = 0;
 let angle = 0;
+let animating = true;
 
 const canvas = document.getElementById('canvas');
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -77,7 +78,11 @@ export function restoreRenderer() {
   camera.updateProjectionMatrix();
 }
 
+export function pauseAnimation() { animating = false; }
+export function resumeAnimation() { animating = true; requestAnimationFrame(animate); }
+
 function animate(t) {
+  if (!animating) return;
   requestAnimationFrame(animate);
 
   const hasData = pullAudioData();

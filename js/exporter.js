@@ -1,4 +1,4 @@
-import { renderFrame, resizeRenderer, restoreRenderer } from './renderer.js';
+import { renderFrame, resizeRenderer, restoreRenderer, pauseAnimation, resumeAnimation } from './renderer.js';
 import { audioBuffer } from './audio.js';
 
 function buildAudioFrames(startSec, durationSec, fps) {
@@ -66,6 +66,7 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
   onProgress?.(0, 'Analyzing audio…');
   const audioFrames = buildAudioFrames(startSec, durationSec, fps);
 
+  pauseAnimation();
   resizeRenderer(width, height);
   const canvas = document.getElementById('canvas');
 
@@ -102,6 +103,7 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
   }
 
   restoreRenderer();
+  resumeAnimation();
 
   onProgress?.(0.92, 'Encoding…');
   await encoder.flush();

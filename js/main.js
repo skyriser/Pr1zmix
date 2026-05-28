@@ -2,7 +2,7 @@ import {
   loadAudio, togglePlayPause, currentTime, seek,
   audioBuffer, onPlaybackEnded, playing,
 } from './audio.js';
-import { VISUALIZERS, switchTo } from './renderer.js';
+import { VISUALIZERS, switchTo, resumeAnimation } from './renderer.js';
 import { exportVideo } from './exporter.js';
 
 // ── DOM refs ───────────────────────────────────────────────────────────────
@@ -169,6 +169,7 @@ expStartBtn.addEventListener('click', async () => {
     expCancelBtn.textContent = 'CLOSE';
     expProgressLabel.textContent = 'Complete — file downloaded';
   } catch (err) {
+    resumeAnimation();
     expProgressLabel.textContent = `Error: ${err.message}`;
     expStartBtn.disabled = false;
     expCancelBtn.disabled = false;
