@@ -1,0 +1,119 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; color: #fff; font-family: 'Helvetica Neue', sans-serif; overflow: hidden; }
+
+#canvas { display: block; }
+
+#ui {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#drop-zone {
+  pointer-events: all;
+  border: 2px dashed rgba(255,255,255,0.3);
+  border-radius: 16px;
+  padding: 48px 64px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  backdrop-filter: blur(8px);
+}
+#drop-zone:hover, #drop-zone.drag-over {
+  border-color: rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.05);
+}
+#drop-zone h1 { font-size: 2rem; font-weight: 300; letter-spacing: 0.2em; margin-bottom: 12px; }
+#drop-zone p  { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+#file-input   { display: none; }
+
+/* Bottom controls bar */
+#controls {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 16px;
+  pointer-events: all;
+  z-index: 10;
+}
+#controls.visible { display: flex; }
+
+button {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  transition: background 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+button:hover { background: rgba(255,255,255,0.2); }
+button.active {
+  background: rgba(255,255,255,0.25);
+  border-color: rgba(255,255,255,0.7);
+}
+
+#open-btn { font-size: 0.75rem; padding: 8px 18px; }
+
+/* Track name */
+#track-name {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.4);
+  display: none;
+  z-index: 10;
+}
+#track-name.visible { display: block; }
+
+/* Progress bar */
+#time-display {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.1em;
+  min-width: 80px;
+  text-align: center;
+}
+#progress-wrap {
+  width: 200px;
+  height: 2px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 1px;
+  cursor: pointer;
+  position: relative;
+}
+#progress-bar {
+  height: 100%;
+  background: rgba(255,255,255,0.7);
+  border-radius: 1px;
+  width: 0%;
+  pointer-events: none;
+}
+
+/* Visualizer switcher */
+#viz-buttons {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+  pointer-events: all;
+}
+#viz-buttons.visible { display: flex; }
+.viz-btn { font-size: 0.7rem; padding: 6px 14px; }
