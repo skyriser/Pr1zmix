@@ -42,8 +42,52 @@ function buildAudioFrames(startSec, durationSec, fps) {
   return frames;
 }
 
+async function encodeAudio(muxer, startSec, durationSec) {
+  const sampleRate = audioBuffer.sampleRate;
+  const numChannels = audioBuffer.numberOfChannels;
+  const startSample = Math.floor(startSec * sampleRate);
+  const totalSamples = Math.floor(durationSec * sampleRate);
+  const chunkSize = 4096;
+
+  const audioEncoder = new AudioEncoder({
+    output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+    error: (e) => { throw e; },
+  });
+
+  audioEncoder.configure({
+    codec: 'mp4a.40.2', // AAC-LC
+    sampleRate,
+    numberOfChannels: numChannels,
+    bitrate: 192_000,
+  });
+
+  for (let offset = 0; offset < totalSamples; offset += chunkSize) {
+    const count = Math.min(chunkSize, totalSamples - offset);
+    const audioData = new AudioData({
+      format: 'f32-planar',
+      sampleRate,
+      numberOfFrames: count,
+      numberOfChannels: numChannels,
+      timestamp: Math.round((offset / sampleRate) * 1_000_000),
+      data: (() => {
+        const buf = new Float32Array(count * numChannels);
+        for (let ch = 0; ch < numChannels; ch++) {
+          const src = audioBuffer.getChannelData(ch);
+          buf.set(src.subarray(startSample + offset, startSample + offset + count), ch * count);
+        }
+        return buf;
+      })(),
+    });
+    audioEncoder.encode(audioData);
+    audioData.close();
+  }
+
+  await audioEncoder.flush();
+  audioEncoder.close();
+}
+
 export async function exportVideo({ width, height, fps, durationSec, startSec, onProgress }) {
-  if (!('VideoEncoder' in window)) {
+  if (!('VideoEncoder' in window) || !('AudioEncoder' in window)) {
     throw new Error('WebCodecs not supported. Use Chrome 94+.');
   }
 
@@ -52,15 +96,16 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
   const muxer = new Muxer({
     target: new ArrayBufferTarget(),
     video: { codec: 'avc', width, height },
+    audio: { codec: 'aac', sampleRate: audioBuffer.sampleRate, numberOfChannels: audioBuffer.numberOfChannels },
     fastStart: 'in-memory',
   });
 
-  const encoder = new VideoEncoder({
+  const videoEncoder = new VideoEncoder({
     output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
     error: (e) => { throw e; },
   });
 
-  encoder.configure({
+  videoEncoder.configure({
     codec: 'avc1.640028',
     width,
     height,
@@ -99,19 +144,22 @@ export async function exportVideo({ width, height, fps, durationSec, startSec, o
 
     const timestamp = Math.round(f * (1_000_000 / fps));
     const frame = new VideoFrame(proxy, { timestamp, duration: Math.round(1_000_000 / fps) });
-    encoder.encode(frame, { keyFrame: f % (fps * 2) === 0 });
+    videoEncoder.encode(frame, { keyFrame: f % (fps * 2) === 0 });
     frame.close();
 
-    onProgress?.((f + 1) / totalFrames * 0.85, `Rendering… ${f + 1} / ${totalFrames}`);
+    onProgress?.((f + 1) / totalFrames * 0.8, `Rendering… ${f + 1} / ${totalFrames}`);
     await new Promise(r => setTimeout(r, 0));
   }
 
   restoreRenderer();
   resumeAnimation();
 
-  onProgress?.(0.9, 'Encoding…');
-  await encoder.flush();
-  encoder.close();
+  onProgress?.(0.85, 'Encoding video…');
+  await videoEncoder.flush();
+  videoEncoder.close();
+
+  onProgress?.(0.9, 'Encoding audio…');
+  await encodeAudio(muxer, startSec, durationSec);
 
   onProgress?.(0.97, 'Muxing…');
   muxer.finalize();
