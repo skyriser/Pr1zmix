@@ -5,9 +5,9 @@ import * as Terrain from './visualizers/terrain.js';
 import * as Wave    from './visualizers/wave.js';
 
 export const VISUALIZERS = [
+  { id: 'wave',    label: 'WAVE',    mod: Wave },
   { id: 'terrain', label: 'TERRAIN', mod: Terrain },
   { id: 'rings',   label: 'RINGS',   mod: Rings },
-  { id: 'wave',    label: 'WAVE',    mod: Wave },
 ];
 
 let currentIndex = 0;
@@ -50,15 +50,8 @@ export function currentVisualizerIndex() {
 // Used by the exporter for offline frame-by-frame rendering.
 export function renderFrame(t, energy, isPlaying) {
   VISUALIZERS[currentIndex].mod.update(t, energy, isPlaying);
-
-  angle += 0.003 + energy * 0.01;
-  camera.position.x = Math.sin(angle) * 0.8;
-  camera.position.y = Math.sin(angle * 0.4) * 0.3;
-  camera.position.z = 5 - energy * 1.2;
-  camera.lookAt(0, 0, 0);
-
+  updateCamera(energy);
   renderer.render(scene, camera);
-  // Force GPU commands to complete before canvas is read for export
   renderer.getContext().finish();
 }
 
@@ -76,6 +69,19 @@ export function restoreRenderer() {
   camera.aspect = innerWidth / innerHeight;
   camera.fov = 60;
   camera.updateProjectionMatrix();
+}
+
+function updateCamera(energy) {
+  if (VISUALIZERS[currentIndex].id === 'wave') {
+    camera.position.set(0, 0, 6);
+    camera.lookAt(0, 0, 0);
+  } else {
+    angle += 0.003 + energy * 0.01;
+    camera.position.x = Math.sin(angle) * 0.8;
+    camera.position.y = Math.sin(angle * 0.4) * 0.3;
+    camera.position.z = 5 - energy * 1.2;
+    camera.lookAt(0, 0, 0);
+  }
 }
 
 export function pauseAnimation() { animating = false; }
@@ -99,13 +105,7 @@ function animate(t) {
   }
 
   VISUALIZERS[currentIndex].mod.update(t, energy, playing);
-
-  // Camera orbit
-  angle += 0.003 + energy * 0.01;
-  camera.position.x = Math.sin(angle) * 0.8;
-  camera.position.y = Math.sin(angle * 0.4) * 0.3;
-  camera.position.z = 5 - energy * 1.2;
-  camera.lookAt(0, 0, 0);
+  updateCamera(energy);
 
   renderer.render(scene, camera);
 }
